@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bayern Munich Broadcast Scoreboard</title>
+  <style>
+    :root {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --gray-900: #1f1f1f;
+      --gray-700: #2d2d2d;
+      --gray-100: #ededed;
+      --red-primary: #d4001f;
+      --red-dark: #b9001b;
+      --bmg-green: #d7edcc;
+      background-color: #1a1a1a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    main {
+      display: flex;
+      gap: 32px;
+      width: min(1200px, 100%);
+    }
+
+    .demo-stage {
+      flex: 1 1 60%;
+      position: relative;
+      background: url("https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=1600&q=60")
+        center/cover no-repeat;
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      padding: 32px;
+    }
+
+    .scoreboard-wrapper {
+      position: relative;
+      width: 320px;
+      transition: transform 0.2s ease-out;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 88px 96px 96px;
+      grid-template-rows: auto;
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.35);
+      border-radius: 6px;
+      overflow: hidden;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .time-block {
+      background-color: #000;
+      color: var(--gray-100);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .time-primary {
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .extra-time {
+      font-size: 14px;
+      padding: 2px 6px;
+      background-color: var(--red-primary);
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kickoff-icon {
+      background-color: #d7d7d7;
+      color: #111;
+      border-radius: 4px;
+      font-size: 22px;
+      font-weight: 400;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+    }
+
+    .team-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 0;
+      font-size: 22px;
+      position: relative;
+    }
+
+    .team-panel.home {
+      background: #000;
+      color: #fff;
+    }
+
+    .team-panel.away {
+      background: var(--red-primary);
+      color: #fff;
+    }
+
+    .team-abbr {
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+
+    .score {
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .bayern-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff 25%, #0b5fb3 25%, #0b5fb3 45%, #fff 45%, #fff 54%, #d4001f 54%, #d4001f 70%, #fff 70%);
+      display: inline-block;
+      border: 2px solid #fff;
+    }
+
+    .goal-banner {
+      position: absolute;
+      top: -58px;
+      left: 60px;
+      background: var(--red-primary);
+      color: #fff;
+      font-size: 48px;
+      font-weight: 900;
+      padding: 12px 24px;
+      border-radius: 6px 6px 0 0;
+      letter-spacing: 0.1em;
+      transform-origin: bottom left;
+      transform: scaleY(0);
+      transition: transform 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .goal-banner.active {
+      transform: scaleY(1);
+    }
+
+    .control-panel {
+      flex: 1 1 40%;
+      background: rgba(18, 18, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 24px;
+      color: #f6f6f6;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 18px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .control-panel h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+
+    .control-panel fieldset {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 16px 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .control-panel legend {
+      padding: 0 8px;
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.4);
+      color: #fff;
+      font-size: 15px;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+    }
+
+    .flag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .control-panel button {
+      background: var(--red-primary);
+      border: none;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .control-panel button:hover {
+      background: var(--red-dark);
+    }
+
+    .inline-control {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-light {
+      width: 10px;
+      height: 28px;
+      border-radius: 4px 4px 0 0;
+      background: var(--red-primary);
+      position: absolute;
+      top: -10px;
+      left: 132px;
+    }
+
+    footer {
+      position: absolute;
+      bottom: 16px;
+      right: 24px;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    @media (max-width: 920px) {
+      body {
+        padding: 18px;
+      }
+
+      main {
+        flex-direction: column;
+      }
+
+      .demo-stage {
+        width: 100%;
+        min-height: 320px;
+      }
+
+      .control-panel {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="demo-stage">
+      <div class="scoreboard-wrapper" id="scoreboard">
+        <div class="status-light"></div>
+        <div class="goal-banner" id="goalBanner">
+          <span class="bayern-logo"></span>
+          <span>GOAL!</span>
+        </div>
+        <div class="scoreboard">
+          <div class="time-block">
+            <div class="time-primary">
+              <span id="matchClock">00:00</span>
+              <span class="kickoff-icon">⚽</span>
+            </div>
+            <div class="inline-control">
+              <span class="extra-time" id="extraTimeLabel" hidden></span>
+              <span id="secondaryClock">&nbsp;</span>
+            </div>
+          </div>
+          <div class="team-panel home">
+            <span class="team-abbr" id="homeAbbr">BMG</span>
+            <span class="score" id="homeScore">0</span>
+          </div>
+          <div class="team-panel away">
+            <span class="team-abbr" id="awayAbbr">BAY</span>
+            <span class="score" id="awayScore">0</span>
+          </div>
+        </div>
+      </div>
+      <footer>Bundesliga broadcast style scoreboard demo</footer>
+    </section>
+
+    <aside class="control-panel">
+      <h1>Control Panel</h1>
+      <fieldset>
+        <legend>Clock</legend>
+        <label>
+          Match Clock (mm:ss)
+          <input type="text" id="clockInput" value="00:58" />
+        </label>
+        <label>
+          Secondary Clock Label
+          <input type="text" id="secondaryClockInput" placeholder="5:58" />
+        </label>
+        <div class="inline-control">
+          <label class="flag">
+            <input type="checkbox" id="extraTimeToggle" />
+            Show Extra Time
+          </label>
+          <input
+            type="text"
+            id="extraTimeValue"
+            value="+1"
+            maxlength="3"
+            style="width: 60px"
+          />
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Teams</legend>
+        <label>
+          Home Abbreviation
+          <input type="text" id="homeInput" value="BMG" maxlength="3" />
+        </label>
+        <label>
+          Away Abbreviation
+          <input type="text" id="awayInput" value="BAY" maxlength="3" />
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Score</legend>
+        <label>
+          Home Score
+          <input type="number" id="homeScoreInput" value="0" min="0" />
+        </label>
+        <label>
+          Away Score
+          <input type="number" id="awayScoreInput" value="0" min="0" />
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Goal Banner</legend>
+        <label class="flag">
+          <input type="checkbox" id="goalToggle" />
+          Show Goal Animation
+        </label>
+        <button type="button" id="pulseButton">Pulse Scoreboard</button>
+      </fieldset>
+    </aside>
+  </main>
+
+  <script>
+    const matchClock = document.getElementById("matchClock");
+    const secondaryClock = document.getElementById("secondaryClock");
+    const extraTimeLabel = document.getElementById("extraTimeLabel");
+    const goalBanner = document.getElementById("goalBanner");
+    const scoreboard = document.getElementById("scoreboard");
+
+    const controls = {
+      clockInput: document.getElementById("clockInput"),
+      secondaryClockInput: document.getElementById("secondaryClockInput"),
+      extraTimeToggle: document.getElementById("extraTimeToggle"),
+      extraTimeValue: document.getElementById("extraTimeValue"),
+      homeInput: document.getElementById("homeInput"),
+      awayInput: document.getElementById("awayInput"),
+      homeScoreInput: document.getElementById("homeScoreInput"),
+      awayScoreInput: document.getElementById("awayScoreInput"),
+      goalToggle: document.getElementById("goalToggle"),
+      pulseButton: document.getElementById("pulseButton"),
+    };
+
+    const fields = {
+      homeAbbr: document.getElementById("homeAbbr"),
+      awayAbbr: document.getElementById("awayAbbr"),
+      homeScore: document.getElementById("homeScore"),
+      awayScore: document.getElementById("awayScore"),
+    };
+
+    const updateClock = () => {
+      matchClock.textContent = controls.clockInput.value || "00:00";
+      secondaryClock.textContent = controls.secondaryClockInput.value || "";
+    };
+
+    const updateExtraTime = () => {
+      const active = controls.extraTimeToggle.checked;
+      const value = controls.extraTimeValue.value.trim();
+      if (active && value) {
+        extraTimeLabel.textContent = value;
+        extraTimeLabel.hidden = false;
+      } else {
+        extraTimeLabel.hidden = true;
+      }
+    };
+
+    const updateTeams = () => {
+      fields.homeAbbr.textContent = controls.homeInput.value.toUpperCase().slice(0, 3);
+      fields.awayAbbr.textContent = controls.awayInput.value.toUpperCase().slice(0, 3);
+    };
+
+    const updateScores = () => {
+      fields.homeScore.textContent = controls.homeScoreInput.value;
+      fields.awayScore.textContent = controls.awayScoreInput.value;
+    };
+
+    const toggleGoal = () => {
+      goalBanner.classList.toggle("active", controls.goalToggle.checked);
+    };
+
+    const pulseScoreboard = () => {
+      scoreboard.style.transform = "scale(1.04)";
+      setTimeout(() => {
+        scoreboard.style.transform = "scale(1)";
+      }, 220);
+    };
+
+    controls.clockInput.addEventListener("input", updateClock);
+    controls.secondaryClockInput.addEventListener("input", updateClock);
+    controls.extraTimeToggle.addEventListener("change", updateExtraTime);
+    controls.extraTimeValue.addEventListener("input", updateExtraTime);
+    controls.homeInput.addEventListener("input", updateTeams);
+    controls.awayInput.addEventListener("input", updateTeams);
+    controls.homeScoreInput.addEventListener("input", updateScores);
+    controls.awayScoreInput.addEventListener("input", updateScores);
+    controls.goalToggle.addEventListener("change", toggleGoal);
+    controls.pulseButton.addEventListener("click", pulseScoreboard);
+
+    // initialize
+    updateClock();
+    updateExtraTime();
+    updateTeams();
+    updateScores();
+  </script>
+</body>
+</html>
